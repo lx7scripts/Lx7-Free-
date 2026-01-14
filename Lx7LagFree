@@ -1,0 +1,1135 @@
+-- Script Local: Revoltz Devourer - VERSÃO RÁPIDA + FPS BOOST + Remove Acessórios do Clone
+
+local Players = game:GetService("Players")
+
+local RunService = game:GetService("RunService")
+
+local UserInputService = game:GetService("UserInputService")
+
+local Lighting = game:GetService("Lighting")
+
+local Terrain = workspace:FindFirstChildOfClass("Terrain")
+
+local player = Players.LocalPlayer
+
+local playerGui = player:WaitForChild("PlayerGui")
+
+
+-- Variáveis de controle
+local isScriptActive = false
+local fpsBoostEnabled = false
+local ownerLabel = Instance.new("TextLabel")
+ownerLabel.Name = "OwnerText"
+ownerLabel.Size = UDim2.new(1, 0, 0, 50)
+ownerLabel.Position = UDim2.new(0, 0, 0.5, -25)
+ownerLabel.BackgroundTransparency = 1
+ownerLabel.Text = "👑 Owner : Lx7 Community"
+ownerLabel.TextScaled = true
+ownerLabel.Font = Enum.Font.GothamBold
+ownerLabel.TextStrokeTransparency = 0
+ownerLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+ownerLabel.Parent = screenGui
+-- CORES PADRÃO DOS BOTÕES
+local COR_BOTAO = Color3.fromRGB(255, 255, 255) -- branco
+local COR_TEXTO = Color3.fromRGB(0, 0, 0)       -- preto
+
+-- Função para remover acessórios (visual apenas)
+
+local function removeAccessories()
+
+    local character = player.Character
+
+    if character then
+
+        for _, item in pairs(character:GetChildren()) do
+
+            if item:IsA("Accessory") or item:IsA("Hat") then
+
+                item:Destroy()
+
+            end
+
+        end
+
+        print("✓ Acessórios removidos!")
+
+    end
+
+end
+
+-- Função para remover acessórios de um clone específico
+
+local function removeCloneAccessories(clone)
+
+    if clone then
+
+        for _, item in pairs(clone:GetChildren()) do
+
+            if item:IsA("Accessory") or item:IsA("Hat") then
+
+                item:Destroy()
+
+            end
+
+        end
+
+        print("✓ Acessórios removidos do clone!")
+
+    end
+
+end
+
+-- Função para monitorar e remover acessórios de novos clones
+
+local function monitorClones()
+
+    -- Monitora novos clones no workspace
+
+    workspace.ChildAdded:Connect(function(child)
+
+        -- Aguarda um pouco para garantir que o clone está completamente carregado
+
+        task.wait(0.1)
+
+        
+
+        -- Verifica se é um modelo/personagem (clone)
+
+        if child:IsA("Model") then
+
+            -- Procura por Humanoid para confirmar que é um personagem
+
+            local humanoid = child:FindFirstChildOfClass("Humanoid")
+
+            if humanoid then
+
+                -- Verifica se não é o personagem do jogador
+
+                if child ~= player.Character then
+
+                    print("🔍 Clone detectado: " .. child.Name)
+
+                    removeCloneAccessories(child)
+
+                end
+
+            end
+
+        end
+
+    end)
+
+end
+
+-- Remove acessórios ao carregar
+
+player.CharacterAdded:Connect(function(character)
+
+    wait(0.1)
+
+    removeAccessories()
+
+end)
+
+-- Remove acessórios do personagem atual
+
+if player.Character then
+
+    removeAccessories()
+
+end
+
+-- Inicia o monitoramento de clones
+
+monitorClones()
+
+-- Criar ScreenGui
+
+local screenGui = Instance.new("ScreenGui")
+
+screenGui.Name = "RevoltzDevourerUI"
+
+screenGui.ResetOnSpawn = false
+
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+screenGui.Parent = playerGui
+
+-- TEXTO RGB FIXO NO MEIO DA TELA
+
+local ownerLabel = Instance.new("TextLabel")
+ownerLabel.Name = "OwnerText"
+ownerLabel.Size = UDim2.new(1, 0, 0, 30)
+ownerLabel.Position = UDim2.new(0, 0, 0.5, -15)
+ownerLabel.BackgroundTransparency = 1
+ownerLabel.Text = "👑 Owner : Lx7 Community"
+ownerLabel.TextScaled = false
+ownerLabel.TextSize = 22
+ownerLabel.Font = Enum.Font.GothamBold
+ownerLabel.TextStrokeTransparency = 0
+ownerLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+ownerLabel.Parent = screenGui
+
+-- RGB DO TEXTO
+task.spawn(function()
+    local hue = 0
+    while ownerLabel.Parent do
+        hue = (hue + 1) % 360
+        ownerLabel.TextColor3 = Color3.fromHSV(hue / 360, 1, 1)
+        task.wait(0.03)
+    end
+end)
+
+-- Função para ativar FPS Boost
+
+local function enableFPSBoost()
+
+    print("⚡ Ativando FPS Boost...")
+
+    
+
+    -- Reduzir qualidade gráfica
+
+    local settings = UserSettings():GetService("UserGameSettings")
+
+    settings.SavedQualityLevel = Enum.SavedQualitySetting.QualityLevel1
+
+    
+
+    -- Desativar efeitos visuais
+
+    for _, effect in pairs(Lighting:GetChildren()) do
+
+        if effect:IsA("BlurEffect") or effect:IsA("SunRaysEffect") or 
+
+           effect:IsA("ColorCorrectionEffect") or effect:IsA("BloomEffect") or
+
+           effect:IsA("DepthOfFieldEffect") then
+
+            effect.Enabled = false
+
+        end
+
+    end
+
+    
+
+    -- Remover sombras e efeitos
+
+    Lighting.GlobalShadows = false
+
+    Lighting.FogEnd = 9e9
+
+    Lighting.Brightness = 0
+
+    
+
+    -- Otimizar Terrain
+
+    if Terrain then
+
+        Terrain.WaterWaveSize = 0
+
+        Terrain.WaterWaveSpeed = 0
+
+        Terrain.WaterReflectance = 0
+
+        Terrain.WaterTransparency = 0
+
+    end
+
+    
+
+    -- Remover partículas e efeitos de todos os objetos
+
+    for _, obj in pairs(workspace:GetDescendants()) do
+
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or 
+
+           obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+
+            obj.Enabled = false
+
+        end
+
+        
+
+        -- Reduzir qualidade de MeshParts
+
+        if obj:IsA("MeshPart") then
+
+            obj.RenderFidelity = Enum.RenderFidelity.Performance
+
+        end
+
+        
+
+        -- Desativar texturas desnecessárias
+
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+
+            obj.Transparency = 1
+
+        end
+
+    end
+
+    
+
+    -- Otimizar renderização
+
+    settings.MasterVolume = 0
+
+    
+
+    print("✓ FPS Boost ativado!")
+
+    print("✓ Gráficos reduzidos ao mínimo")
+
+    print("✓ Efeitos visuais desativados")
+
+end
+
+-- Função para desativar FPS Boost
+
+local function disableFPSBoost()
+
+    print("🔄 Desativando FPS Boost...")
+
+    
+
+    -- Restaurar qualidade gráfica
+
+    local settings = UserSettings():GetService("UserGameSettings")
+
+    settings.SavedQualityLevel = Enum.SavedQualitySetting.Automatic
+
+    
+
+    -- Reativar efeitos visuais
+
+    for _, effect in pairs(Lighting:GetChildren()) do
+
+        if effect:IsA("BlurEffect") or effect:IsA("SunRaysEffect") or 
+
+           effect:IsA("ColorCorrectionEffect") or effect:IsA("BloomEffect") or
+
+           effect:IsA("DepthOfFieldEffect") then
+
+            effect.Enabled = true
+
+        end
+
+    end
+
+    
+
+    -- Restaurar sombras
+
+    Lighting.GlobalShadows = true
+
+    Lighting.Brightness = 2
+
+    
+
+    -- Restaurar Terrain
+
+    if Terrain then
+
+        Terrain.WaterWaveSize = 0.15
+
+        Terrain.WaterWaveSpeed = 8
+
+        Terrain.WaterReflectance = 1
+
+        Terrain.WaterTransparency = 0.3
+
+    end
+
+    
+
+    -- Reativar partículas
+
+    for _, obj in pairs(workspace:GetDescendants()) do
+
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or 
+
+           obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+
+            obj.Enabled = true
+
+        end
+
+        
+
+        -- Restaurar qualidade de MeshParts
+
+        if obj:IsA("MeshPart") then
+
+            obj.RenderFidelity = Enum.RenderFidelity.Automatic
+
+        end
+
+        
+
+        -- Restaurar texturas
+
+        if obj:IsA("Decal") or obj:IsA("Texture") then
+
+            obj.Transparency = 0
+
+        end
+
+    end
+
+    
+
+    -- Restaurar volume
+
+    settings.MasterVolume = 0.5
+
+    
+
+    print("✓ FPS Boost desativado")
+
+    print("✓ Gráficos restaurados")
+
+end
+
+-- Função para criar o painel principal
+
+local function createMainPanel()
+
+    local mainFrame = Instance.new("Frame")
+
+    mainFrame.Name = "MainPanel"
+
+    mainFrame.Size = UDim2.new(0, 350, 0, 260)
+
+    mainFrame.Position = UDim2.new(0.5, -175, 0.5, -130)
+
+    mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+
+    mainFrame.BorderSizePixel = 0
+
+    mainFrame.Parent = screenGui
+
+    
+
+    local corner = Instance.new("UICorner")
+
+    corner.CornerRadius = UDim.new(0, 12)
+
+    corner.Parent = mainFrame
+
+    
+
+    -- Header
+
+    local header = Instance.new("Frame")
+
+    header.Name = "Header"
+
+    header.Size = UDim2.new(1, 0, 0, 45)
+
+    header.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+
+    header.BorderSizePixel = 0
+
+    header.Parent = mainFrame
+
+    
+
+    local headerCorner = Instance.new("UICorner")
+
+    headerCorner.CornerRadius = UDim.new(0, 12)
+
+    headerCorner.Parent = header
+
+    
+
+    -- Título
+
+    local title = Instance.new("TextLabel")
+
+    title.Name = "Title"
+
+    title.Size = UDim2.new(1, -50, 1, 0)
+
+    title.Position = UDim2.new(0, 15, 0, 0)
+
+    title.BackgroundTransparency = 1
+
+    title.Text = "LX7 LAG V10 🩸"
+
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    title.TextSize = 20
+
+    title.Font = Enum.Font.GothamBold
+
+    title.TextXAlignment = Enum.TextXAlignment.Left
+
+    title.Parent = header
+
+    
+
+    -- Botão X
+
+    local closeButton = Instance.new("TextButton")
+
+    closeButton.Name = "CloseButton"
+
+    closeButton.Size = UDim2.new(0, 35, 0, 35)
+
+    closeButton.Position = UDim2.new(1, -40, 0, 5)
+
+    closeButton.BackgroundColor3 = Color3.fromRGB(220, 53, 69)
+
+    closeButton.Text = "✕"
+
+    closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    closeButton.TextSize = 18
+
+    closeButton.Font = Enum.Font.GothamBold
+
+    closeButton.BorderSizePixel = 0
+
+    closeButton.Parent = header
+
+    
+
+    local closeCorner = Instance.new("UICorner")
+
+    closeCorner.CornerRadius = UDim.new(0, 8)
+
+    closeCorner.Parent = closeButton
+
+    
+
+    -- Container do conteúdo
+
+    local contentFrame = Instance.new("Frame")
+
+    contentFrame.Name = "Content"
+
+    contentFrame.Size = UDim2.new(1, -30, 1, -65)
+
+    contentFrame.Position = UDim2.new(0, 15, 0, 55)
+
+    contentFrame.BackgroundTransparency = 1
+
+    contentFrame.Parent = mainFrame
+
+    
+
+    -- Label de status
+
+    local statusLabel = Instance.new("TextLabel")
+
+    statusLabel.Name = "StatusLabel"
+
+    statusLabel.Size = UDim2.new(1, 0, 0, 30)
+
+    statusLabel.Position = UDim2.new(0, 0, 0, 10)
+
+    statusLabel.BackgroundTransparency = 1
+
+    statusLabel.Text = "Status: Pronto"
+
+    statusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    statusLabel.TextSize = 16
+
+    statusLabel.Font = Enum.Font.Gotham
+
+    statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    statusLabel.Parent = contentFrame
+
+    
+
+    -- Botão INICIAR (Clonador)
+
+    local toggleButton = Instance.new("TextButton")
+
+    toggleButton.Name = "ToggleButton"
+
+    toggleButton.Size = UDim2.new(1, 0, 0, 50)
+
+    toggleButton.Position = UDim2.new(0, 0, 0, 50)
+
+    toggleButton.BackgroundColor3 = COR_BOTAO
+toggleButton.TextColor3 = COR_TEXTO
+
+    toggleButton.Text = "Lag Forced v10🩸"
+
+    toggleButton.TextSize = 18
+
+    toggleButton.Font = Enum.Font.GothamBold
+
+    toggleButton.BorderSizePixel = 0
+
+    toggleButton.Parent = contentFrame
+
+    
+
+    local toggleCorner = Instance.new("UICorner")
+
+    toggleCorner.CornerRadius = UDim.new(0, 10)
+
+    toggleCorner.Parent = toggleButton
+
+    
+
+    -- Botão FPS BOOST
+
+    local fpsBoostButton = Instance.new("TextButton")
+
+    fpsBoostButton.Name = "FpsBoostButton"
+
+    fpsBoostButton.Size = UDim2.new(1, 0, 0, 50)
+
+    fpsBoostButton.Position = UDim2.new(0, 0, 0, 110)
+
+    fpsBoostButton.BackgroundColor3 = COR_BOTAO
+fpsBoostButton.TextColor3 = COR_TEXTO
+
+    fpsBoostButton.Text = " Gráfico Reais✅"
+
+    fpsBoostButton.BackgroundColor3 = COR_BOTAO
+fpsBoostButton.TextColor3 = COR_TEXTO
+
+    fpsBoostButton.TextSize = 18
+
+    fpsBoostButton.Font = Enum.Font.GothamBold
+
+    fpsBoostButton.BorderSizePixel = 0
+
+    fpsBoostButton.Parent = contentFrame
+
+    
+
+    local fpsCorner = Instance.new("UICorner")
+
+    fpsCorner.CornerRadius = UDim.new(0, 10)
+
+    fpsCorner.Parent = fpsBoostButton
+
+    
+
+    -- Label de FPS Status
+
+    local fpsStatusLabel = Instance.new("TextLabel")
+
+    fpsStatusLabel.Name = "FpsStatusLabel"
+
+    fpsStatusLabel.Size = UDim2.new(1, 0, 0, 25)
+
+    fpsStatusLabel.Position = UDim2.new(0, 0, 0, 170)
+
+    fpsStatusLabel.BackgroundTransparency = 1
+
+    fpsStatusLabel.Text = "Fps: Desativado"
+
+    fpsStatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+    fpsStatusLabel.TextSize = 14
+
+    fpsStatusLabel.Font = Enum.Font.Gotham
+
+    fpsStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    fpsStatusLabel.Parent = contentFrame
+
+    
+
+    -- Arrastar painel
+
+    local dragging = false
+
+    local dragInput, mousePos, framePos
+
+    
+
+    header.InputBegan:Connect(function(input)
+
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+            dragging = true
+
+            mousePos = input.Position
+
+            framePos = mainFrame.Position
+
+            
+
+            input.Changed:Connect(function()
+
+                if input.UserInputState == Enum.UserInputState.End then
+
+                    dragging = false
+
+                end
+
+            end)
+
+        end
+
+    end)
+
+    
+
+    header.InputChanged:Connect(function(input)
+
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+
+            dragInput = input
+
+        end
+
+    end)
+
+    
+
+    UserInputService.InputChanged:Connect(function(input)
+
+        if input == dragInput and dragging then
+
+            local delta = input.Position - mousePos
+
+            mainFrame.Position = UDim2.new(
+
+                framePos.X.Scale,
+
+                framePos.X.Offset + delta.X,
+
+                framePos.Y.Scale,
+
+                framePos.Y.Offset + delta.Y
+
+            )
+
+        end
+
+    end)
+
+    
+
+    return mainFrame, toggleButton, statusLabel, closeButton, fpsBoostButton, fpsStatusLabel
+
+end
+
+-- Função para criar o botão de abrir
+
+local function createOpenButton()
+
+    local openButton = Instance.new("TextButton")
+
+    openButton.Name = "OpenButton"
+
+    openButton.Size = UDim2.new(0, 50, 0, 50)
+
+    openButton.Position = UDim2.new(0, 20, 0.5, -25)
+
+    openButton.BackgroundColor3 = Color3.fromRGB(138, 43, 226)
+
+    openButton.Text = "$"
+
+    openButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    openButton.TextSize = 30
+
+    openButton.Font = Enum.Font.GothamBold
+
+    openButton.BorderSizePixel = 0
+
+    openButton.Visible = false
+
+    openButton.Parent = screenGui
+
+    
+
+    local openCorner = Instance.new("UICorner")
+
+    openCorner.CornerRadius = UDim.new(1, 0)
+
+    openCorner.Parent = openButton
+
+    
+
+    return openButton
+
+end
+
+-- Criar elementos da UI
+
+local mainPanel, toggleButton, statusLabel, closeButton, fpsBoostButton, fpsStatusLabel = createMainPanel()
+
+local openButton = createOpenButton()
+
+-- RGB ANIMADO NO BOTÃO $
+
+task.spawn(function()
+    local hue = 0
+    while openButton.Parent do
+        hue = (hue + 1) % 360
+        openButton.BackgroundColor3 = Color3.fromHSV(hue / 360, 1, 1)
+        task.wait(0.03)
+    end
+end)
+
+-- Função para fechar o painel
+
+closeButton.MouseButton1Click:Connect(function()
+
+    mainPanel.Visible = false
+
+    openButton.Visible = true
+
+end)
+
+-- Função para abrir o painel
+
+openButton.MouseButton1Click:Connect(function()
+
+    mainPanel.Visible = true
+
+    openButton.Visible = false
+
+end)
+
+-- Função principal de clonagem - VERSÃO RÁPIDA
+
+local function startAutoClone()
+
+    spawn(function()
+
+        local character = player.Character or player.CharacterAdded:Wait()
+
+        local humanoid = character:WaitForChild("Humanoid")
+
+        local backpack = player:WaitForChild("Backpack")
+
+        
+
+        local clonadorKeywords = {"clonador", "clone", "quantum", "cloner", "quântico", "quantico"}
+
+        
+
+        local function containsKeyword(name, keywords)
+
+            local lowerName = name:lower()
+
+            for _, keyword in ipairs(keywords) do
+
+                if string.find(lowerName, keyword) then
+
+                    return true
+
+                end
+
+            end
+
+            return false
+
+        end
+
+        
+
+        print("⚡ Iniciando sequência RÁPIDA...")
+
+        
+
+        -- PASSO 1: Encontrar Clonador
+
+        statusLabel.Text = "Status: Equipando..."
+
+        statusLabel.TextColor3 = Color3.fromRGB(138, 43, 226)
+
+        
+
+        local clonador = nil
+
+        for _, item in pairs(backpack:GetChildren()) do
+
+            if item:IsA("Tool") and containsKeyword(item.Name, clonadorKeywords) then
+
+                clonador = item
+
+                print("✓ Clonador: " .. item.Name)
+
+                break
+
+            end
+
+        end
+
+        
+
+        if not clonador then
+
+            warn("✗ Clonador não encontrado!")
+
+            statusLabel.Text = "Status: Erro - Sem clonador"
+
+            statusLabel.TextColor3 = Color3.fromRGB(255, 85, 85)
+
+            toggleButton.Text = "Lag Forced v10🩸"
+
+            toggleButton.BackgroundColor3 = COR_BOTAO
+toggleButton.TextColor3 = COR_TEXTO
+
+            isScriptActive = false
+
+            return
+
+        end
+
+        
+
+        -- PASSO 2: Equipar CLONADOR
+
+        humanoid:UnequipTools()
+
+        humanoid:EquipTool(clonador)
+
+        task.wait(0.1)
+
+        
+
+        -- PASSO 3: Coletar e equipar TODOS os outros tools
+
+        local otherTools = {}
+
+        for _, item in pairs(backpack:GetChildren()) do
+
+            if item:IsA("Tool") and item ~= clonador then
+
+                table.insert(otherTools, item)
+
+                item.Parent = character
+
+            end
+
+        end
+
+        
+
+        print("📦 " .. #otherTools .. " tools equipados")
+
+        task.wait(0.1)
+
+        
+
+        -- PASSO 4: Auto-click (1 segundo) - CLONE SERÁ CRIADO AQUI
+
+        statusLabel.Text = "Status: Clonando..."
+
+        statusLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+
+        print("🔄 Clonando...")
+
+        
+
+        local startTime = tick()
+
+        local clickCount = 0
+
+        
+
+        while tick() - startTime < 1 and isScriptActive do
+
+            local currentClonador = character:FindFirstChild(clonador.Name)
+
+            if currentClonador and currentClonador:IsA("Tool") then
+
+                currentClonador:Activate()
+
+                clickCount = clickCount + 1
+
+            end
+
+            RunService.Heartbeat:Wait()
+
+        end
+
+        
+
+        print("✓ " .. clickCount .. " clicks")
+
+        
+
+        -- AGUARDA UM POUCO PARA O CLONE APARECER
+
+        task.wait(0.3)
+
+        
+
+        -- PROCURA E REMOVE ACESSÓRIOS DE CLONES RECÉM CRIADOS
+
+        print("🔍 Procurando clones no workspace...")
+
+        for _, obj in pairs(workspace:GetChildren()) do
+
+            if obj:IsA("Model") and obj ~= character then
+
+                local humanoidCheck = obj:FindFirstChildOfClass("Humanoid")
+
+                if humanoidCheck then
+
+                    -- É um clone!
+
+                    removeCloneAccessories(obj)
+
+                end
+
+            end
+
+        end
+
+        
+
+        if not isScriptActive then
+
+            statusLabel.Text = "Status: Cancelado"
+
+            statusLabel.TextColor3 = Color3.fromRGB(255, 85, 85)
+
+            toggleButton.Text = "Lag Forced v10🩸"
+
+            toggleButton.BackgroundColor3 = COR_BOTAO
+toggleButton.TextColor3 = COR_TEXTO
+
+            return
+
+        end
+
+        
+
+        -- PASSO 5: Desequipar TODOS
+
+        statusLabel.Text = "Status: Finalizando..."
+
+        statusLabel.TextColor3 = Color3.fromRGB(100, 255, 150)
+
+        
+
+        for _, tool in ipairs(otherTools) do
+
+            if tool.Parent == character then
+
+                tool.Parent = backpack
+
+            end
+
+        end
+
+        
+
+        print("✓ " .. #otherTools .. " tools removidos")
+
+        task.wait(0.1)
+
+        
+
+        -- Finalizado
+
+        print("========== COMPLETO ==========")
+
+        statusLabel.Text = "Status: Concluído! ✓"
+
+        statusLabel.TextColor3 = Color3.fromRGB(85, 255, 127)
+
+        task.wait(1.5)
+
+        statusLabel.Text = "Status: Pronto"
+
+        statusLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+        toggleButton.Text = "Lag Forced v10🩸"
+
+toggleButton.BackgroundColor3 = COR_BOTAO
+toggleButton.TextColor3 = COR_TEXTO
+
+ isScriptActive = false
+
+    end)
+
+end
+
+-- Botão de iniciar
+
+toggleButton.MouseButton1Click:Connect(function()
+
+    
+    
+    if not isScriptActive then
+
+        isScriptActive = true
+
+        toggleButton.Text = "Travando Player🩸..."
+
+        toggleButton.BackgroundColor3 = COR_BOTAO
+toggleButton.TextColor3 = COR_TEXTO
+
+        
+
+        print("========== REVOLTZ DEVOURER ⚡ ==========")
+
+        startAutoClone()
+
+    end
+
+end)
+
+-- Botão FPS Boost
+
+fpsBoostButton.MouseButton1Click:Connect(function()
+
+    fpsBoostEnabled = not fpsBoostEnabled
+
+    
+
+    if fpsBoostEnabled then
+
+        fpsBoostButton.Text = "Gráfico Ativos✅"
+
+        fpsBoostButton.BackgroundColor3 = COR_BOTAO
+fpsBoostButton.TextColor3 = COR_TEXTO
+
+        fpsStatusLabel.Text = "Gráfico Reais - Ativos ✅"
+
+        fpsStatusLabel.TextColor3 = Color3.fromRGB(85, 255, 127)
+
+        
+
+        enableFPSBoost()
+
+    else
+
+        fpsBoostButton.Text = "Gráfico Reais ✅"
+
+        fpsBoostButton.BackgroundColor3 = COR_BOTAO
+fpsBoostButton.TextColor3 = COR_TEXTO
+
+        fpsStatusLabel.Text = "Gráfico: Desativado❌"
+
+        fpsStatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+        
+
+        disableFPSBoost()
+
+    end
+
+end)
+
+print("✓ Revoltz Devourer carregado!")
+
+print("✓ Monitor de clones ativo!")
+
+print("✓ Acessórios dos clones serão removidos automaticamente!")
+
+print("✓ Botão FPS Boost adicionado!")
